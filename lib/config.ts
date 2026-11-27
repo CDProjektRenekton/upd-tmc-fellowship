@@ -1,0 +1,85 @@
+// Event details and answer choices, taken from the "UPD TMC Fellowship Event RSVP" Google Form
+// and the TMC Fellowship pubmat.
+
+export const EVENT = {
+  name: 'UPD TMC Fellowship',
+  short: 'TMC Fellowship',
+  tagline: 'Come together. Catch up. Come home.',
+  /** Line under the script title on the pubmat. */
+  taglineLower: 'come together, catch up, and come home',
+  audience: ['MTM Students', 'Alumni', 'Faculty', 'Staff'],
+  blurb:
+    'Join the UPD Technology Management Center (TMC) Fellowship for an evening filled with good company, familiar faces, new memories, and a little holiday cheer.',
+  welcome: 'Whether you’re a current student, alumnus, faculty member, or staff, there’s a place for you at the table!',
+  weekday: 'Saturday',
+  dateEn: 'December 12, 2026',
+  dateLong: '12 December 2026',
+  dateShort: '12 Dec 2026',
+  time: '4:00 PM – 8:00 PM',
+  /** Philippine time (UTC+8). Used by the countdown and the calendar invite. */
+  startsAt: '2026-12-12T16:00:00+08:00',
+  endsAt: '2026-12-12T20:00:00+08:00',
+  /**
+   * The venue as written on the pubmat and the Google Form header. It is still a placeholder there
+   * ("123 Anywhere City" / "[VENUE]"): replace both lines once the venue is final.
+   */
+  venue: '123 Anywhere City',
+  venueDetail: 'Exact venue details to follow',
+  organizer: 'UP Diliman Technology Management Center',
+  motto: 'People. Ideas. Innovation. For a Better Philippines.',
+  facebookUrl: 'https://www.facebook.com/uptechnologymanagementcenter',
+  facebookLabel: '/uptechnologymanagementcenter',
+  contactEmail: 'tmc.upd@up.edu.ph',
+  /** Reference numbers look like TMC-FS-7KQ2MX. */
+  refPrefix: 'TMC-FS',
+} as const;
+
+export const venueFull = () => EVENT.venue;
+
+/** Question 1 — Prefix (mark only one; "Other" lets them type their own). */
+export const PREFIXES = ['Mx.', 'Ms.', 'Mr.', 'Prof.', 'Engr.', 'Atty.', 'Dr.', 'Other'] as const;
+export type Prefix = (typeof PREFIXES)[number];
+
+/** Question 6 — affiliation category with the college (check all that apply). */
+export const AFFILIATIONS = ['Current Student', 'Alumni', 'Faculty', 'Personnel'] as const;
+export type Affiliation = (typeof AFFILIATIONS)[number];
+
+/** Affiliations that are asked for their graduation or batch year (question 7). */
+export const BATCH_AFFILIATIONS: readonly string[] = ['Current Student', 'Alumni'];
+
+/** Question 8 — will you be attending? Stored in Airtable with the form's own wording. */
+export const ATTENDING = {
+  Yes: 'Yes, I will be attending',
+  No: 'No, I cannot make it',
+} as const;
+export type AttendingKey = keyof typeof ATTENDING;
+export const ATTENDING_LABELS = [ATTENDING.Yes, ATTENDING.No] as const;
+
+/** Question 9 — dietary restrictions or food allergies (check all that apply). */
+export const DIETARY = [
+  'None',
+  'Vegetarian',
+  'Vegan',
+  'Gluten-Free',
+  'Halal',
+  'Nut Allergy',
+  'Seafood Allergy',
+  'Lactose Intolerant',
+  'Other',
+] as const;
+export type Dietary = (typeof DIETARY)[number];
+
+/** Everyone who said yes, or whose answer was typed into Airtable some other way that still means yes. */
+export const isAttending = (r: { attending: string }) => r.attending === ATTENDING.Yes || r.attending === 'Yes';
+
+/** "Dr. Juan A. Dela Cruz" */
+export function displayName(r: { prefix: string; prefixOther?: string; firstName: string; middleInitial: string; lastName: string }) {
+  const prefix = r.prefix === 'Other' ? (r.prefixOther ?? '').trim() : r.prefix;
+  const mi = r.middleInitial.trim().replace(/\.+$/, '');
+  return [prefix, r.firstName.trim(), mi ? `${mi}.` : '', r.lastName.trim()].filter(Boolean).join(' ');
+}
+
+/** "Juan Dela Cruz" — without the prefix, for sorting and the greeting line. */
+export function plainName(r: { firstName: string; lastName: string }) {
+  return [r.firstName.trim(), r.lastName.trim()].filter(Boolean).join(' ');
+}

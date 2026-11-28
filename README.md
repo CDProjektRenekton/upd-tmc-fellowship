@@ -139,9 +139,9 @@ Open http://localhost:3000, http://localhost:3000/dashboard and http://localhost
 | Ribbons, photos, building | `public/art/` (extracted from the pubmat; the building, `building-v02.webp`, from the updated v02 pubmat) |
 | Look of the form | `app/globals.css`; dashboard `app/dashboard/dashboard.css`; desk `app/checkin/checkin.css` |
 
-> **The venue is still the pubmat's placeholder** ("123 Anywhere City"). Change `EVENT.venue` and
-> `EVENT.venueDetail` in `lib/config.ts` once it's final — the form, invitation, email, calendar invite
-> and map link all follow.
+> **The venue** is `EVENT.venue` (the place) and `EVENT.venueDetail` (the street address) in
+> `lib/config.ts` — the form, invitation, email, calendar invite and map link all follow. If the date,
+> time or place changes again, also raise `SEQUENCE` in `lib/ics.ts` so saved calendar invites update.
 
 ## Security notes
 

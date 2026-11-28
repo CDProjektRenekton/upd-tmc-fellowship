@@ -22,12 +22,9 @@ export const EVENT = {
   /** Philippine time (UTC+8). Used by the countdown and the calendar invite. */
   startsAt: '2026-12-12T16:00:00+08:00',
   endsAt: '2026-12-12T20:00:00+08:00',
-  /**
-   * The venue as written on the pubmat and the Google Form header. It is still a placeholder there
-   * ("123 Anywhere City" / "[VENUE]"): replace both lines once the venue is final.
-   */
-  venue: '123 Anywhere City',
-  venueDetail: 'Exact venue details to follow',
+  /** The venue in two lines: the place, then the street address. */
+  venue: 'UPD TMC, ASTI Building',
+  venueDetail: 'C.P. Garcia Ave., Quezon City',
   organizer: 'UP Diliman Technology Management Center',
   /** The note in the pubmat's "RSVP today!" box. */
   bring: 'Come with your contribution and a gift to swap, a prize for the games, if you’re feeling generous.',
@@ -40,7 +37,11 @@ export const EVENT = {
   refPrefix: 'TMC-FS',
 } as const;
 
-export const venueFull = () => EVENT.venue;
+/** "UPD TMC" and "ASTI Building": the parts of the venue that should never break across lines. */
+export const venueParts = () => EVENT.venue.split(', ');
+
+/** One line, for the calendar invite and the map link. */
+export const venueFull = () => `${EVENT.venue}, ${EVENT.venueDetail}`;
 
 /** Question 1 — Prefix (mark only one; "Other" lets them type their own). */
 export const PREFIXES = ['Mx.', 'Ms.', 'Mr.', 'Prof.', 'Engr.', 'Atty.', 'Dr.', 'Other'] as const;

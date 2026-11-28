@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { displayName, EVENT } from '@/lib/config';
+import { Fragment, useState } from 'react';
+import { displayName, EVENT, venueParts } from '@/lib/config';
 import { buildInvite, inviteFileName } from '@/lib/ics';
 import { ticketPayload } from '@/lib/ticket';
 import type { RegistrationInput } from '@/lib/types';
@@ -90,7 +90,17 @@ export function Invitation({ data, refNo }: { data: RegistrationInput; refNo?: s
           <div>
             <dt>Venue</dt>
             <dd>
-              {EVENT.venue}
+              <span>
+                {venueParts().map((p, i, all) => (
+                  <Fragment key={p}>
+                    <span style={{ whiteSpace: 'nowrap' }}>
+                      {p}
+                      {i < all.length - 1 ? ',' : ''}
+                    </span>
+                    {i < all.length - 1 ? ' ' : ''}
+                  </Fragment>
+                ))}
+              </span>
               <small>{EVENT.venueDetail}</small>
             </dd>
           </div>

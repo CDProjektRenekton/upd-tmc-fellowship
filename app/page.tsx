@@ -71,7 +71,10 @@ export default function Home() {
                 </li>
                 <li>
                   <MapPin width={26} height={26} />
-                  <span>{EVENT.venue}</span>
+                  <span>
+                    <b>{EVENT.venue}</b>
+                    {EVENT.venueDetail}
+                  </span>
                 </li>
               </ul>
               <Countdown />

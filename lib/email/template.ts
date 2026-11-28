@@ -5,7 +5,7 @@
 // Written as plain tables with inline styles so it holds together in Gmail, Outlook, Apple Mail and
 // phone mail apps. Mail apps don't load web fonts or SVG reliably, so the header art and icons are
 // images and every font has a system fallback.
-import { EVENT, venueFull } from '../config';
+import { EVENT, venueFull, venueParts } from '../config';
 import { googleCalendarUrl, inviteFileName, mapsUrl } from '../ics';
 
 export interface TicketEmailData {
@@ -171,7 +171,7 @@ function invitationRow(d: TicketEmailData, o: RenderOptions) {
         <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-top:1px solid #8f3a44;border-bottom:1px solid #8f3a44;"><tr>
           <td class="meta-td" align="center" valign="top" width="33%" style="padding:12px 4px;">${label('Date', '#e2b9ad')}<div style="font-family:${SERIF};font-size:18px;line-height:22px;color:#fff;white-space:nowrap;">${esc(EVENT.dateShort)}</div><div style="font-size:11px;color:#e2b9ad;">${esc(EVENT.weekday)}</div></td>
           <td class="meta-td" align="center" valign="top" width="33%" style="padding:12px 4px;">${label('From', '#e2b9ad')}<div style="font-family:${SERIF};font-size:18px;line-height:22px;color:#fff;white-space:nowrap;">${esc(startTime)}</div><div style="font-size:11px;color:#e2b9ad;">until ${esc(EVENT.time.split(' – ')[1] ?? '')}</div></td>
-          <td class="meta-td" align="center" valign="top" width="34%" style="padding:12px 4px;">${label('Venue', '#e2b9ad')}<div style="font-family:${SERIF};font-size:18px;line-height:22px;color:#fff;">${esc(EVENT.venue)}</div></td>
+          <td class="meta-td" align="center" valign="top" width="34%" style="padding:12px 4px;">${label('Venue', '#e2b9ad')}<div style="font-family:${SERIF};font-size:18px;line-height:22px;color:#fff;">${venueParts().map((p) => esc(p).replace(/ /g, '&nbsp;')).join(', ')}</div><div style="font-size:11px;color:#e2b9ad;">${esc(EVENT.venueDetail)}</div></td>
         </tr></table>
       </td></tr>
       <tr><td align="center" style="padding:0 24px 24px;font-family:${SANS};">
@@ -233,7 +233,7 @@ ${invitationRow(d, o)}
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
       ${detailRow('icon-calendar', `${esc(EVENT.weekday)}, ${esc(EVENT.dateEn)}`, 'Mark your calendar &mdash; the invite is attached.', o)}
       ${detailRow('icon-clock', esc(EVENT.time), 'Philippine time. Come a little early to check in.', o)}
-      ${detailRow('icon-pin', esc(venueFull()), esc(EVENT.venueDetail), o)}
+      ${detailRow('icon-pin', esc(EVENT.venue), esc(EVENT.venueDetail), o)}
       ${detailRow('icon-gift', 'Bring along', esc(EVENT.bring), o)}
       ${detailRow('icon-scan', 'At the door', 'Open this email or your saved invitation. We scan your QR code and you&rsquo;re in.', o, true)}
     </table>

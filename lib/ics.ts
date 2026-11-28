@@ -26,7 +26,7 @@ export function buildInvite({ ref, name }: { ref: string; name: string }) {
     'BEGIN:VEVENT',
     `UID:${ref}@upd-tmc-fellowship`,
     // Raise when the date, time or place changes, so a re-sent invite replaces the earlier copy.
-    'SEQUENCE:0',
+    'SEQUENCE:1',
     `DTSTAMP:${icsTime(new Date().toISOString())}`,
     `DTSTART:${icsTime(EVENT.startsAt)}`,
     `DTEND:${icsTime(EVENT.endsAt)}`,

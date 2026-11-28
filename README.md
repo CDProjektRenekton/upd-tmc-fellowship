@@ -10,9 +10,9 @@ same structure as the TM241 Fireside Chat registration site.
 - **`/`** — an opening curtain (velvet drapes part after the pubmat's gold script "fellowship" is written
   across the screen), then the pubmat's hero (seals, *University of the Philippines Diliman · Technology
   Management Center*, the big gold *fellowship* with the tagline tucked under it, the photo collage, gold
-  stars and ribbons, the date lines, the building), a countdown, the green **RSVP today!** box with the
-  pubmat's note (*come with your contribution and a gift to swap, a prize for the games…*) and a QR code
-  that opens the page on a phone, and the three-part RSVP on ivory paper:
+  stars and ribbons, the date lines, the building), a countdown, an *RSVP now* button, the pubmat's note
+  (*come with your contribution and a gift to swap, a prize for the games…*) in the welcome section, and
+  the three-part RSVP on ivory paper:
   1. **About you** — prefix (Mx., Ms., Mr., Prof., Engr., Atty., Dr., Other), first name, middle initial,
      last name, email, affiliation (Current Student / Alumni / Faculty / Personnel, check all that apply)
      and, for students and alumni, the graduation or batch year.
@@ -136,7 +136,7 @@ Open http://localhost:3000, http://localhost:3000/dashboard and http://localhost
 | Email (layout, wording) | `lib/email/template.ts`; header art `public/email/hero.jpg` (cropped from the pubmat, v02) |
 | Opening curtain | `components/Splash.tsx` + the *splash* section of `app/globals.css` |
 | The gold script "fellowship" | `components/Fellowship.tsx` (glyphs traced from the pubmat in `components/fellowship-glyphs.ts`) |
-| Ribbons, photos, building | `public/art/` (extracted from the pubmat) |
+| Ribbons, photos, building | `public/art/` (extracted from the pubmat; the building, `building-v02.webp`, from the updated v02 pubmat) |
 | Look of the form | `app/globals.css`; dashboard `app/dashboard/dashboard.css`; desk `app/checkin/checkin.css` |
 
 > **The venue is still the pubmat's placeholder** ("123 Anywhere City"). Change `EVENT.venue` and

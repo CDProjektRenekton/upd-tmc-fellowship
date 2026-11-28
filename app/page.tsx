@@ -7,9 +7,7 @@ import { ArrowRight, Calendar, Clock, Facebook, Gift, Globe, Mail, MapPin } from
 import Ribbons from '@/components/Ribbons';
 import Splash from '@/components/Splash';
 import Stars from '@/components/Stars';
-import TicketQR from '@/components/TicketQR';
 import { EVENT } from '@/lib/config';
-import { publicSiteUrl } from '@/lib/site';
 
 const PHOTOS = [
   { src: '/art/photo-3.webp', w: 820, h: 461, cls: 'ph-a' },
@@ -20,7 +18,6 @@ const PHOTOS = [
 ];
 
 export default function Home() {
-  const site = publicSiteUrl();
   return (
     <>
       <Backdrop />
@@ -80,24 +77,14 @@ export default function Home() {
               <Countdown />
             </div>
 
-            <aside className="rsvp-today" aria-labelledby="rsvp-today-title">
-              <div className="rsvp-today-qr">
-                <TicketQR value={site} ink="#15110f" label="QR code that opens this RSVP page on your phone" />
-                <small>Scan to RSVP on your phone</small>
-              </div>
-              <div className="rsvp-today-body">
-                <h2 id="rsvp-today-title">RSVP today!</h2>
-                <p>{EVENT.bring}</p>
-                <a className="btn btn-gold rsvp-today-btn" href="#rsvp">
-                  RSVP now
-                  <ArrowRight width={18} height={18} />
-                </a>
-              </div>
-            </aside>
+            <a className="btn btn-gold hero-cta" href="#rsvp">
+              RSVP now
+              <ArrowRight width={18} height={18} />
+            </a>
           </div>
 
           <div className="hero-building" aria-hidden="true">
-            <Image src="/art/building.webp" alt="" width={1800} height={877} priority sizes="(max-width: 900px) 160vw, 100vw" />
+            <Image src="/art/building-v02.webp" alt="" width={1080} height={506} priority sizes="(max-width: 900px) 150vw, 1280px" />
           </div>
         </header>
 

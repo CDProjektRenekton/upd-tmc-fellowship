@@ -868,85 +868,10 @@ textarea {
   }
 }
 
-/* the pubmat's green-edged "RSVP today!" box */
-.rsvp-today {
-  position: relative;
-  z-index: 4;
-  display: flex;
-  width: min(540px, 100%);
-  margin-top: clamp(24px, 3.6vh, 36px);
-  padding: 2px;
-  border-radius: 18px;
-  background: linear-gradient(115deg, #2b7446 0%, #46b159 42%, #3a9a52 100%);
-  box-shadow: 0 26px 54px rgba(0, 0, 0, 0.5), 0 0 34px rgba(70, 177, 89, 0.16);
-  text-align: left;
-}
-.rsvp-today-qr {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 8px;
-  width: 152px;
-  padding: 12px 12px 10px;
-  border-radius: 16px 0 0 16px;
-  background: linear-gradient(160deg, #3aa152, #2b7d45);
-}
-.rsvp-today-qr svg {
-  display: block;
-  width: 124px;
-  height: 124px;
-  border-radius: 6px;
-}
-.rsvp-today-qr small {
-  font-size: 0.6rem;
-  font-weight: 600;
-  letter-spacing: 0.14em;
-  line-height: 1.35;
-  text-align: center;
-  text-transform: uppercase;
-  color: #eafbe9;
-}
-.rsvp-today-body {
-  flex: 1;
-  min-width: 0;
-  padding: 20px 24px 22px;
-  border-radius: 0 16px 16px 0;
-  background: rgba(22, 13, 13, 0.88);
-  backdrop-filter: blur(10px);
-}
-.rsvp-today-body h2 {
-  margin: 0;
-  font-family: var(--font-body);
-  font-weight: 800;
-  font-size: 1.3rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #fff;
-}
-.rsvp-today-body p {
-  margin: 8px 0 0;
-  font-size: 0.92rem;
-  line-height: 1.55;
-  color: #f2e6e1;
-}
-.rsvp-today-btn {
-  --h: 48px;
-  margin-top: 16px;
-  padding: 0 1.6rem;
-}
-@media (min-width: 900px) {
-  .rsvp-today {
-    justify-self: end;
-  }
-}
-@media (max-width: 760px) {
-  .rsvp-today-qr {
-    display: none;
-  }
-  .rsvp-today-body {
-    border-radius: 16px;
-    text-align: center;
-  }
+.hero-cta {
+  margin-top: clamp(26px, 4vh, 36px);
+  --h: 56px;
+  padding: 0 2.2rem;
 }
 
 /* the pubmat's little gold stars (the ones beside the date lines are left out on phones) */
@@ -1052,34 +977,28 @@ textarea {
 .hero-building {
   position: relative;
   z-index: 1;
-  width: min(1500px, 150vw);
+  /* the pubmat's building, shown whole (a little wider than the screen on phones) */
+  width: min(1280px, calc(100vw + 120px));
   margin-top: clamp(-40px, -3vw, -10px);
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 22%, #000 58%, transparent 96%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 18%, #000 68%, transparent 98%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 22%, #000 58%, transparent 96%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 12%, #000 88%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 18%, #000 68%, transparent 98%);
   mask-composite: intersect;
 }
 .hero-building img {
   display: block;
   width: 100%;
-  height: clamp(240px, 34vw, 470px);
+  height: auto;
+  max-height: 560px;
   object-fit: cover;
-  object-position: 50% 30%;
-  filter: saturate(1.02) brightness(1.02);
+  object-position: 50% 25%;
 }
 .hero-building::after {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(94, 11, 24, 0) 0%, rgba(34, 3, 10, 0.18) 50%, rgba(34, 3, 10, 0.7) 82%, var(--wine-900));
-}
-
-@media (min-width: 900px) {
-  /* the building rises behind the "RSVP today!" box, as on the pubmat */
-  .hero-building {
-    margin-top: clamp(-190px, -11vw, -80px);
-  }
+  background: linear-gradient(180deg, rgba(94, 11, 24, 0) 0%, rgba(34, 3, 10, 0) 55%, rgba(34, 3, 10, 0.55) 84%, var(--wine-900));
 }
 
 /* entrance of the hero once the curtain parts */

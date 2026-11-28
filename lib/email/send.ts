@@ -5,6 +5,7 @@ import { after } from 'next/server';
 import nodemailer from 'nodemailer';
 import type { SendMailOptions, Transporter } from 'nodemailer';
 import { EVENT, isAttending } from '../config';
+import { publicSiteUrl } from '../site';
 import { buildInvite, inviteFileName } from '../ics';
 import { affiliationLabel, dietarySummary } from '../stats';
 import type { Registration } from '../types';
@@ -68,11 +69,9 @@ function transport() {
 
 /** Public address of the site for links in the email. */
 export function siteUrl(req?: Request) {
-  const explicit = clean(process.env.SITE_URL);
-  if (explicit) return explicit.replace(/\/+$/, '');
-  const production = clean(process.env.VERCEL_PROJECT_PRODUCTION_URL);
-  if (production) return `https://${production}`;
-  return req ? new URL(req.url).origin : 'https://upd-tmc-fellowship.vercel.app';
+  // Locally (no SITE_URL and not on Vercel) links point back at the address the request came in on.
+  if (req && !clean(process.env.SITE_URL) && !clean(process.env.VERCEL_PROJECT_PRODUCTION_URL)) return new URL(req.url).origin;
+  return publicSiteUrl();
 }
 
 // ---------------------------------------------------------------- images
@@ -82,6 +81,7 @@ const FILES: Record<Exclude<EmailImage, 'qr'>, { file: string; type: string }> =
   'icon-calendar': { file: 'icon-calendar.png', type: 'image/png' },
   'icon-clock': { file: 'icon-clock.png', type: 'image/png' },
   'icon-pin': { file: 'icon-pin.png', type: 'image/png' },
+  'icon-gift': { file: 'icon-gift.png', type: 'image/png' },
   'icon-scan': { file: 'icon-scan.png', type: 'image/png' },
   'icon-heart': { file: 'icon-heart.png', type: 'image/png' },
 };

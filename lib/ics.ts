@@ -13,6 +13,7 @@ export function buildInvite({ ref, name }: { ref: string; name: string }) {
     EVENT.tagline,
     '',
     `Reference No.: ${ref} (show the QR code on your invitation at the door)`,
+    `Bring along: ${EVENT.bring}`,
     `Guest: ${name}`,
     `Hosted by the ${EVENT.organizer}`,
   ].join('\n');
@@ -49,7 +50,7 @@ export function googleCalendarUrl(siteUrl: string) {
     action: 'TEMPLATE',
     text: EVENT.name,
     dates: `${icsTime(EVENT.startsAt)}/${icsTime(EVENT.endsAt)}`,
-    details: `${EVENT.tagline}\n\nHosted by the ${EVENT.organizer}\n${siteUrl}`,
+    details: `${EVENT.tagline}\n\nBring along: ${EVENT.bring}\n\nHosted by the ${EVENT.organizer}\n${siteUrl}`,
     location: venueFull(),
   });
   return `https://calendar.google.com/calendar/render?${q}`;

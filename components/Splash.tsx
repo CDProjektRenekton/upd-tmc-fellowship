@@ -8,7 +8,7 @@ const SEEN_KEY = 'tmc-fellowship-splash';
 const DURATION = 3900;
 
 /**
- * Opening curtain: the seals, "UPD TMC", the gold script written across the screen with a spark of
+ * Opening curtain: the seals, the university's name, the gold script written across the screen with a spark of
  * light, a shower of gold — then the velvet curtains part onto the page. Plays once per visit (tap or
  * press any key to skip); skipped entirely for reduced motion.
  */
@@ -65,7 +65,10 @@ export default function Splash() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/tmc-logo.png" alt="" />
         </div>
-        <p className="splash-kicker">UPD TMC</p>
+        <p className="splash-kicker">
+          <span>{EVENT.university}</span>
+          <span>{EVENT.center}</span>
+        </p>
         <div className="splash-script">
           <Fellowship className="splash-fellowship" shine={false} />
           <span className="splash-pen" />

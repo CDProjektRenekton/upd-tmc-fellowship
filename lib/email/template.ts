@@ -24,7 +24,7 @@ export interface TicketEmailData {
   photosLink: string;
 }
 
-export const EMAIL_IMAGES = ['hero', 'qr', 'icon-calendar', 'icon-clock', 'icon-pin', 'icon-scan', 'icon-heart'] as const;
+export const EMAIL_IMAGES = ['hero', 'qr', 'icon-calendar', 'icon-clock', 'icon-pin', 'icon-gift', 'icon-scan', 'icon-heart'] as const;
 export type EmailImage = (typeof EMAIL_IMAGES)[number];
 
 export interface RenderOptions {
@@ -55,7 +55,7 @@ const SANS = "Montserrat, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, Arial
 const MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace";
 
 export function emailImagesFor(d: Pick<TicketEmailData, 'attending'>): EmailImage[] {
-  return d.attending ? ['hero', 'qr', 'icon-calendar', 'icon-clock', 'icon-pin', 'icon-scan'] : ['hero', 'icon-heart'];
+  return d.attending ? ['hero', 'qr', 'icon-calendar', 'icon-clock', 'icon-pin', 'icon-gift', 'icon-scan'] : ['hero', 'icon-heart'];
 }
 
 export function subjectFor(d: Pick<TicketEmailData, 'ref' | 'attending'>) {
@@ -116,7 +116,7 @@ ${rows}
 }
 
 const headerRow = (o: RenderOptions) => `  <tr><td style="padding:0;background:${C.wine};border-radius:18px 18px 0 0;" bgcolor="${C.wine}">
-    <img src="${o.src('hero')}" width="600" alt="UPD TMC fellowship — come together, catch up, and come home. MTM Students, Alumni, Faculty, Staff." style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:18px 18px 0 0;color:${C.gold2};font-family:${SERIF};font-size:22px;">
+    <img src="${o.src('hero')}" width="600" alt="University of the Philippines Diliman, Technology Management Center: fellowship — come together, catch up, and come home. Students, Alumni, Faculty, Staff." style="display:block;width:100%;max-width:600px;height:auto;border:0;border-radius:18px 18px 0 0;color:${C.gold2};font-family:${SERIF};font-size:22px;">
   </td></tr>
   <tr><td height="4" style="height:4px;font-size:0;line-height:0;background:${C.gold};background-image:linear-gradient(90deg,${C.goldDeep},${C.gold2} 50%,${C.goldDeep});" bgcolor="${C.gold}">&nbsp;</td></tr>`;
 
@@ -130,6 +130,7 @@ function footerRows(d: TicketEmailData, o: RenderOptions) {
     <div style="padding-top:12px;">
       <a href="${esc(EVENT.facebookUrl)}" target="_blank" style="color:${C.gold2};text-decoration:none;">Facebook ${esc(EVENT.facebookLabel)}</a>
       &nbsp;&middot;&nbsp; <a href="mailto:${esc(EVENT.contactEmail)}" style="color:${C.gold2};text-decoration:none;">${esc(EVENT.contactEmail)}</a>
+      &nbsp;&middot;&nbsp; <a href="${esc(EVENT.websiteUrl)}" target="_blank" style="color:${C.gold2};text-decoration:none;">${esc(EVENT.websiteLabel)}</a>
     </div>
     <div style="padding-top:12px;">You&rsquo;re receiving this because ${esc(d.email)} was used to RSVP at <a href="${site}" target="_blank" style="color:#e8c9bf;text-decoration:underline;">${siteLabel}</a>. Not you, or have a question? Just reply to this email.</div>
   </td></tr>`;
@@ -161,7 +162,7 @@ function invitationRow(d: TicketEmailData, o: RenderOptions) {
         </tr></table>
       </td></tr>
       <tr><td class="inv-px" align="center" style="padding:18px 24px 4px;font-family:${SANS};">
-        <div style="font-family:${SANS};font-size:12px;line-height:16px;letter-spacing:4px;text-transform:uppercase;color:#f6e7d6;font-weight:600;">UPD TMC</div>
+        <div style="font-family:${SANS};font-size:10px;line-height:15px;letter-spacing:1.5px;text-transform:uppercase;color:#f6e7d6;font-weight:600;">${esc(EVENT.university)}<br>${esc(EVENT.center)}</div>
         <div style="font-family:${SERIF};font-style:italic;font-size:44px;line-height:48px;color:${C.gold2};padding-top:2px;">Fellowship</div>
         <div style="padding-top:14px;">${label('This invitation is reserved for', '#e2b9ad')}</div>
         <div class="inv-name" style="font-family:${SERIF};font-size:30px;line-height:34px;color:#ffffff;padding-top:4px;word-break:break-word;">${esc(d.name)}</div>
@@ -234,6 +235,7 @@ ${invitationRow(d, o)}
       ${detailRow('icon-calendar', `${esc(EVENT.weekday)}, ${esc(EVENT.dateEn)}`, 'Mark your calendar &mdash; the invite is attached.', o)}
       ${detailRow('icon-clock', esc(EVENT.time), 'Philippine time. Come a little early to check in.', o)}
       ${detailRow('icon-pin', esc(venueFull()), esc(EVENT.venueDetail), o)}
+      ${detailRow('icon-gift', 'Bring along', esc(EVENT.bring), o)}
       ${detailRow('icon-scan', 'At the door', 'Open this email or your saved invitation. We scan your QR code and you&rsquo;re in.', o, true)}
     </table>
   </td></tr>
@@ -269,6 +271,8 @@ ${footerRows(d, o)}
     `When:  ${EVENT.weekday}, ${EVENT.dateEn}, ${EVENT.time} (Philippine time)`,
     `Where: ${venueFull()}`,
     '',
+    `Bring along: ${EVENT.bring}`,
+    '',
     'At the door: show the QR code in this email (or on your saved invitation).',
     `Calendar: open the attached ${inviteFileName(d.ref)}, or add it to Google Calendar: ${calendarUrl}`,
     `Directions: ${mapsUrl()}`,
@@ -277,7 +281,7 @@ ${footerRows(d, o)}
     '',
     'See you there!',
     EVENT.organizer,
-    `Facebook: ${EVENT.facebookUrl} · Email: ${EVENT.contactEmail}`,
+    `Facebook: ${EVENT.facebookUrl} · Email: ${EVENT.contactEmail} · ${EVENT.websiteUrl}`,
     o.siteUrl,
   ]
     .filter((l) => l !== null)
@@ -319,7 +323,7 @@ ${footerRows(d, o)}
     '',
     'Happy holidays!',
     EVENT.organizer,
-    `Facebook: ${EVENT.facebookUrl} · Email: ${EVENT.contactEmail}`,
+    `Facebook: ${EVENT.facebookUrl} · Email: ${EVENT.contactEmail} · ${EVENT.websiteUrl}`,
   ].join('\n');
   return { subject: subjectFor(d), html, text };
 }

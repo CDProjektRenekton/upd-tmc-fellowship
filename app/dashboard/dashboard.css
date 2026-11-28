@@ -46,11 +46,14 @@
   object-fit: contain;
 }
 .login-kicker {
+  display: grid;
+  gap: 0.15em;
   margin: 12px 0 0;
-  font-weight: 700;
-  font-size: 0.95rem;
-  letter-spacing: 0.4em;
-  padding-left: 0.4em;
+  font-weight: 600;
+  font-size: 0.66rem;
+  line-height: 1.25;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: var(--wine-700);
 }
 .login-title {

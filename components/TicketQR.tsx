@@ -7,7 +7,18 @@ const QUIET = 4; // modules of white margin the QR standard asks for, so any sca
  * cameras, laptop webcams and printouts all read it. Error correction "Q" keeps it readable with up to
  * a quarter of it smudged, folded or hidden behind glare.
  */
-export default function TicketQR({ value, className }: { value: string; className?: string }) {
+export default function TicketQR({
+  value,
+  className,
+  label,
+  ink = '#3b0610',
+}: {
+  value: string;
+  className?: string;
+  /** What the code opens, for screen readers. Defaults to the invitation's reference number. */
+  label?: string;
+  ink?: string;
+}) {
   const { size, data } = encode(value, { ecc: 'Q', border: 0 });
   // One path for every dark module, with horizontal runs merged into single rectangles.
   let d = '';
@@ -22,9 +33,9 @@ export default function TicketQR({ value, className }: { value: string; classNam
   }
   const box = size + QUIET * 2;
   return (
-    <svg className={className} viewBox={`${-QUIET} ${-QUIET} ${box} ${box}`} shapeRendering="crispEdges" role="img" aria-label={`QR code for reference number ${value}`}>
+    <svg className={className} viewBox={`${-QUIET} ${-QUIET} ${box} ${box}`} shapeRendering="crispEdges" role="img" aria-label={label ?? `QR code for reference number ${value}`}>
       <rect x={-QUIET} y={-QUIET} width={box} height={box} rx={2.5} fill="#fff" />
-      <path d={d} fill="#3b0610" />
+      <path d={d} fill={ink} />
     </svg>
   );
 }

@@ -5,7 +5,7 @@ import { AFFILIATIONS, ATTENDING, DIETARY, displayName, EVENT, PREFIXES } from '
 import type { FieldErrors, RegistrationInput } from '@/lib/types';
 import { LIMITS, needsBatch, normalizeLink, STEP_VALIDATORS, stepOf } from '@/lib/validation';
 import Fellowship from '../Fellowship';
-import { Alert, ArrowLeft, ArrowRight, CalendarPlus, Check, Heart, Printer, Share, Shield } from '../Icons';
+import { Alert, ArrowLeft, ArrowRight, CalendarPlus, Check, Gift, Heart, Printer, Share, Shield } from '../Icons';
 import { Choices, FieldError, TextArea, TextField } from './Fields';
 import { CopyRef, downloadInvite, Invitation } from './Invitation';
 
@@ -260,6 +260,10 @@ export default function RegistrationForm() {
                 </button>
                 <CopyRef value={done.ref} />
               </div>
+              <p className="done-bring">
+                <Gift width={20} height={20} />
+                <span>{EVENT.bring}</span>
+              </p>
             </>
           ) : (
             <div className="regrets">

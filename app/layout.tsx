@@ -7,13 +7,13 @@ import './globals.css';
 // of the pubmat's date and audience lines. Accent: a formal script for small flourishes (the big
 // "fellowship" is the pubmat's own lettering, drawn as vector art).
 const display = Cormorant_Garamond({ subsets: ['latin', 'latin-ext'], weight: ['400', '500', '600', '700'], style: ['normal', 'italic'], variable: '--font-display', display: 'swap' });
-const body = Montserrat({ subsets: ['latin', 'latin-ext'], weight: ['300', '400', '500', '600', '700'], variable: '--font-body', display: 'swap' });
+const body = Montserrat({ subsets: ['latin', 'latin-ext'], weight: ['300', '400', '500', '600', '700', '800'], style: ['normal', 'italic'], variable: '--font-body', display: 'swap' });
 const script = Great_Vibes({ subsets: ['latin'], weight: '400', variable: '--font-script', display: 'swap' });
 
 const siteUrl =
   process.env.NEXT_PUBLIC_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:3000');
 
-const description = `${EVENT.tagline} RSVP for the ${EVENT.name} — ${EVENT.weekday}, ${EVENT.dateLong}, ${EVENT.time}. For MTM students, alumni, faculty and staff.`;
+const description = `${EVENT.tagline} RSVP for the ${EVENT.name} — ${EVENT.weekday}, ${EVENT.dateLong}, ${EVENT.time}. For students, alumni, faculty and staff.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

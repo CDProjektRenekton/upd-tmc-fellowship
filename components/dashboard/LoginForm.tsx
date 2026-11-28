@@ -49,7 +49,10 @@ export default function LoginForm({ configured, area = 'dashboard' }: { configur
         <img src="/tmc-logo.png" alt="UP Technology Management Center" />
       </div>
       <p className="eyebrow">{copy.kicker}</p>
-      <p className="login-kicker">UPD TMC</p>
+      <p className="login-kicker">
+        <span>{EVENT.university}</span>
+        <span>{EVENT.center}</span>
+      </p>
       <h1 className="login-title">
         <span className="sr-only">{EVENT.name}</span>
         <Fellowship className="login-script" tone="wine" />

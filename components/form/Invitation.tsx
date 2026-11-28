@@ -59,7 +59,10 @@ export function Invitation({ data, refNo }: { data: RegistrationInput; refNo?: s
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/tmc-logo.png" alt="UP Technology Management Center" width={400} height={400} />
         </div>
-        <p className="invite-kicker">UPD TMC</p>
+        <p className="invite-kicker">
+          <span>{EVENT.university}</span>
+          <span>{EVENT.center}</span>
+        </p>
         <h3 className="invite-title">
           <Fellowship className="invite-script" />
         </h3>

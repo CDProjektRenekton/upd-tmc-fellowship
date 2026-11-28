@@ -4,10 +4,13 @@
 export const EVENT = {
   name: 'UPD TMC Fellowship',
   short: 'TMC Fellowship',
+  /** The two lines above the script title on the pubmat. */
+  university: 'University of the Philippines Diliman',
+  center: 'Technology Management Center',
   tagline: 'Come together. Catch up. Come home.',
   /** Line under the script title on the pubmat. */
   taglineLower: 'come together, catch up, and come home',
-  audience: ['MTM Students', 'Alumni', 'Faculty', 'Staff'],
+  audience: ['Students', 'Alumni', 'Faculty', 'Staff'],
   blurb:
     'Join the UPD Technology Management Center (TMC) Fellowship for an evening filled with good company, familiar faces, new memories, and a little holiday cheer.',
   welcome: 'Whether you’re a current student, alumnus, faculty member, or staff, there’s a place for you at the table!',
@@ -26,10 +29,14 @@ export const EVENT = {
   venue: '123 Anywhere City',
   venueDetail: 'Exact venue details to follow',
   organizer: 'UP Diliman Technology Management Center',
+  /** The note in the pubmat's "RSVP today!" box. */
+  bring: 'Come with your contribution and a gift to swap, a prize for the games, if you’re feeling generous.',
   motto: 'People. Ideas. Innovation. For a Better Philippines.',
   facebookUrl: 'https://www.facebook.com/uptechnologymanagementcenter',
   facebookLabel: '/uptechnologymanagementcenter',
   contactEmail: 'tmc.upd@up.edu.ph',
+  websiteUrl: 'https://tmc.upd.edu.ph/',
+  websiteLabel: 'tmc.upd.edu.ph',
   /** Reference numbers look like TMC-FS-7KQ2MX. */
   refPrefix: 'TMC-FS',
 } as const;

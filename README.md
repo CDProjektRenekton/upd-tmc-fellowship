@@ -2,14 +2,17 @@
 
 RSVP form, invitation email with QR code, check-in desk and results dashboard for the
 **UPD Technology Management Center (TMC) Fellowship** — *Come together. Catch up. Come home.*
-(Saturday, 12 December 2026 · 4:00–8:00 PM), for MTM students, alumni, faculty and staff.
+(Saturday, 12 December 2026 · 4:00–8:00 PM), for students, alumni, faculty and staff.
 
 It follows the *UPD TMC Fellowship Event RSVP* Google Form and the TMC Fellowship pubmat, and has the
 same structure as the TM241 Fireside Chat registration site.
 
 - **`/`** — an opening curtain (velvet drapes part after the pubmat's gold script "fellowship" is written
-  across the screen), then the pubmat's hero (seals, *UPD TMC fellowship*, the photo collage, gold
-  ribbons, the building), a countdown, and the three-part RSVP on ivory paper:
+  across the screen), then the pubmat's hero (seals, *University of the Philippines Diliman · Technology
+  Management Center*, the big gold *fellowship* with the tagline tucked under it, the photo collage, gold
+  stars and ribbons, the date lines, the building), a countdown, the green **RSVP today!** box with the
+  pubmat's note (*come with your contribution and a gift to swap, a prize for the games…*) and a QR code
+  that opens the page on a phone, and the three-part RSVP on ivory paper:
   1. **About you** — prefix (Mx., Ms., Mr., Prof., Engr., Atty., Dr., Other), first name, middle initial,
      last name, email, affiliation (Current Student / Alumni / Faculty / Personnel, check all that apply)
      and, for students and alumni, the graduation or batch year.
@@ -126,11 +129,11 @@ Open http://localhost:3000, http://localhost:3000/dashboard and http://localhost
 
 | What | Where |
 | --- | --- |
-| Date, time, **venue**, contacts, reference prefix | `lib/config.ts` → `EVENT` |
+| Date, time, **venue**, contacts, the "bring along" note, reference prefix | `lib/config.ts` → `EVENT` |
 | Prefixes, affiliations, dietary choices | `lib/config.ts` |
 | Questions and wording | `components/form/RegistrationForm.tsx` |
 | The invitation card | `components/form/Invitation.tsx` |
-| Email (layout, wording) | `lib/email/template.ts`; header art `public/email/hero.jpg` (cropped from the pubmat) |
+| Email (layout, wording) | `lib/email/template.ts`; header art `public/email/hero.jpg` (cropped from the pubmat, v02) |
 | Opening curtain | `components/Splash.tsx` + the *splash* section of `app/globals.css` |
 | The gold script "fellowship" | `components/Fellowship.tsx` (glyphs traced from the pubmat in `components/fellowship-glyphs.ts`) |
 | Ribbons, photos, building | `public/art/` (extracted from the pubmat) |

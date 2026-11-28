@@ -3,10 +3,13 @@ import Backdrop from '@/components/Backdrop';
 import Countdown from '@/components/Countdown';
 import Fellowship from '@/components/Fellowship';
 import RegistrationForm from '@/components/form/RegistrationForm';
-import { ArrowRight, Calendar, Clock, Facebook, Mail, MapPin } from '@/components/Icons';
+import { ArrowRight, Calendar, Clock, Facebook, Gift, Globe, Mail, MapPin } from '@/components/Icons';
 import Ribbons from '@/components/Ribbons';
 import Splash from '@/components/Splash';
+import Stars from '@/components/Stars';
+import TicketQR from '@/components/TicketQR';
 import { EVENT } from '@/lib/config';
+import { publicSiteUrl } from '@/lib/site';
 
 const PHOTOS = [
   { src: '/art/photo-3.webp', w: 820, h: 461, cls: 'ph-a' },
@@ -17,6 +20,7 @@ const PHOTOS = [
 ];
 
 export default function Home() {
+  const site = publicSiteUrl();
   return (
     <>
       <Backdrop />
@@ -30,52 +34,66 @@ export default function Home() {
             ))}
           </div>
           <Ribbons />
+          <Stars />
 
           <div className="hero-inner">
             <div className="hero-seals">
               <Image src="/up-seal.png" alt="University of the Philippines" width={480} height={480} priority />
               <Image src="/tmc-logo.png" alt="UP Technology Management Center" width={400} height={400} priority />
             </div>
-            <p className="hero-kicker">UPD TMC</p>
-            <h1 className="hero-title">
-              <span className="sr-only">UPD TMC Fellowship</span>
-              <Fellowship className="hero-script" />
-            </h1>
-            <p className="hero-tagline">{EVENT.taglineLower}</p>
-            <ul className="hero-audience" aria-label="Who's invited">
-              {EVENT.audience.map((a) => (
-                <li key={a}>{a}</li>
-              ))}
-            </ul>
-
-            <div className="hero-date" aria-label="When and where">
-              <span className="date-rule" aria-hidden="true" />
-              <div className="date-block">
-                <span className="date-day">12</span>
-                <span className="date-rest">
-                  <b>December</b>
-                  <small>{EVENT.weekday} · 2026</small>
-                </span>
+            <p className="hero-org">
+              <span>{EVENT.university}</span>
+              <span>{EVENT.center}</span>
+            </p>
+            {/* the script with the tagline tucked into its lower curve, as on the pubmat */}
+            <div className="hero-mark">
+              <h1 className="hero-title">
+                <span className="sr-only">UPD TMC Fellowship</span>
+                <Fellowship className="hero-script" />
+              </h1>
+              <div className="hero-sub">
+                <p className="hero-tagline">{EVENT.taglineLower}</p>
+                <ul className="hero-audience" aria-label="Who's invited">
+                  {EVENT.audience.map((a) => (
+                    <li key={a}>{a}</li>
+                  ))}
+                </ul>
               </div>
-              <span className="date-rule" aria-hidden="true" />
             </div>
-            <ul className="hero-chips">
-              <li>
-                <Clock width={18} height={18} />
-                {EVENT.time}
-              </li>
-              <li>
-                <MapPin width={18} height={18} />
-                {EVENT.venue}
-              </li>
-            </ul>
 
-            <Countdown />
+            <div className="hero-meta">
+              <ul className="hero-when" aria-label="When and where">
+                <li>
+                  <Calendar width={26} height={26} />
+                  <span>
+                    <b>
+                      {EVENT.weekday}, {EVENT.dateShort}
+                    </b>
+                    {EVENT.time}
+                  </span>
+                </li>
+                <li>
+                  <MapPin width={26} height={26} />
+                  <span>{EVENT.venue}</span>
+                </li>
+              </ul>
+              <Countdown />
+            </div>
 
-            <a className="btn btn-gold hero-cta" href="#rsvp">
-              RSVP now
-              <ArrowRight width={18} height={18} />
-            </a>
+            <aside className="rsvp-today" aria-labelledby="rsvp-today-title">
+              <div className="rsvp-today-qr">
+                <TicketQR value={site} ink="#15110f" label="QR code that opens this RSVP page on your phone" />
+                <small>Scan to RSVP on your phone</small>
+              </div>
+              <div className="rsvp-today-body">
+                <h2 id="rsvp-today-title">RSVP today!</h2>
+                <p>{EVENT.bring}</p>
+                <a className="btn btn-gold rsvp-today-btn" href="#rsvp">
+                  RSVP now
+                  <ArrowRight width={18} height={18} />
+                </a>
+              </div>
+            </aside>
           </div>
 
           <div className="hero-building" aria-hidden="true">
@@ -115,6 +133,10 @@ export default function Home() {
               </span>
             </div>
           </div>
+          <p className="welcome-bring">
+            <Gift width={22} height={22} />
+            <span>{EVENT.bring}</span>
+          </p>
           <p className="welcome-note">
             Complete this form to confirm your attendance. Know someone who should be there, too? Share the invitation and bring them along.
           </p>
@@ -136,6 +158,12 @@ export default function Home() {
               <a href={`mailto:${EVENT.contactEmail}`}>
                 <Mail width={18} height={18} />
                 {EVENT.contactEmail}
+              </a>
+            </li>
+            <li>
+              <a href={EVENT.websiteUrl} target="_blank" rel="noopener noreferrer">
+                <Globe width={18} height={18} />
+                {EVENT.websiteLabel}
               </a>
             </li>
           </ul>

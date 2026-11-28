@@ -126,7 +126,6 @@ function footerRows(d: TicketEmailData, o: RenderOptions) {
   return `  <tr><td height="4" style="height:4px;font-size:0;line-height:0;border-radius:0 0 18px 18px;background:${C.gold};background-image:linear-gradient(90deg,${C.goldDeep},${C.gold2} 50%,${C.goldDeep});" bgcolor="${C.gold}">&nbsp;</td></tr>
   <tr><td align="center" style="padding:26px 24px 0;font-family:${SANS};font-size:12px;line-height:19px;color:#c9a9a0;">
     <div style="font-family:${SERIF};font-size:16px;letter-spacing:1px;color:${C.gold2};">${esc(EVENT.organizer)}</div>
-    <div style="padding-top:4px;font-style:italic;color:#b99288;">${esc(EVENT.motto)}</div>
     <div style="padding-top:12px;">
       <a href="${esc(EVENT.facebookUrl)}" target="_blank" style="color:${C.gold2};text-decoration:none;">Facebook ${esc(EVENT.facebookLabel)}</a>
       &nbsp;&middot;&nbsp; <a href="mailto:${esc(EVENT.contactEmail)}" style="color:${C.gold2};text-decoration:none;">${esc(EVENT.contactEmail)}</a>

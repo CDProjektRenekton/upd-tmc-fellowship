@@ -2321,15 +2321,8 @@ html.splash-open .hero-inner > * {
 .foot-links svg {
   color: var(--gold-300);
 }
-.foot-motto {
-  margin: 18px 0 0;
-  font-size: 0.78rem;
-  font-style: italic;
-  letter-spacing: 0.06em;
-  color: #d9b8ad;
-}
 .foot-org {
-  margin: 0;
+  margin: 18px 0 0;
   font-size: 0.7rem;
   letter-spacing: 0.2em;
   text-transform: uppercase;

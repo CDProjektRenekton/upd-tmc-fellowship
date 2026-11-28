@@ -31,7 +31,6 @@ export const EVENT = {
   organizer: 'UP Diliman Technology Management Center',
   /** The note in the pubmat's "RSVP today!" box. */
   bring: 'Come with your contribution and a gift to swap, a prize for the games, if you’re feeling generous.',
-  motto: 'People. Ideas. Innovation. For a Better Philippines.',
   facebookUrl: 'https://www.facebook.com/uptechnologymanagementcenter',
   facebookLabel: '/uptechnologymanagementcenter',
   contactEmail: 'tmc.upd@up.edu.ph',

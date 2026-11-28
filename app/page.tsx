@@ -167,7 +167,6 @@ export default function Home() {
               </a>
             </li>
           </ul>
-          <p className="foot-motto">{EVENT.motto}</p>
           <p className="foot-org">Technology Management Center · University of the Philippines Diliman</p>
         </footer>
       </main>

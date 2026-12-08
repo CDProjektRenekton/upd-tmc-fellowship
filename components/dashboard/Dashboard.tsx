@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AFFILIATIONS, DIETARY, EVENT, isAttending } from '@/lib/config';
+import { SOURCES } from '@/lib/fields';
 import {
   affiliationLabel,
   applyFilters,
@@ -37,8 +38,12 @@ import {
   Utensils,
   X,
   External,
+  Receipt,
+  Send,
+  Upload,
 } from '../Icons';
 import { BarList, ColumnChart, Donut, pct, StatTile } from './Charts';
+import { EmailDialog, ImportDialog } from './ImportGuests';
 
 interface Payload {
   records: Registration[];
@@ -84,6 +89,7 @@ function GuestDrawer({
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.message || 'The email could not be sent.');
       setMail({ busy: false, ok: true, message: `Sent to ${json.to}.` });
+      if (json.emailedAt) onChanged({ id: r.id, emailedAt: json.emailedAt });
     } catch (e) {
       setMail({ busy: false, ok: false, message: e instanceof Error ? e.message : 'The email could not be sent.' });
     }
@@ -104,6 +110,7 @@ function GuestDrawer({
 
   const rows: [string, React.ReactNode][] = [
     ['Email', r.email ? <a href={`mailto:${r.email}`}>{r.email}</a> : '—'],
+    ...(r.contact ? ([['Contact no.', <a key="c" href={`tel:${r.contact.replace(/\s+/g, '')}`}>{r.contact}</a>]] as [string, React.ReactNode][]) : []),
     ['Affiliation', affiliationLabel(r) || '—'],
     ['Graduation / batch', r.batch || '—'],
     ['Attending', rsvpShort(r)],
@@ -113,8 +120,10 @@ function GuestDrawer({
         Open link <External width={14} height={14} />
       </a>
     ) : '—'],
-    ['Submitted', formatDateTime(r.submittedAt)],
-    ['Data privacy consent', r.consent || '—'],
+    ['Contribution', r.receipts.length ? `Receipt attached${r.receipts.length > 1 ? ` (${r.receipts.length})` : ''}` : '—'],
+    [r.source === SOURCES.imported ? 'Imported' : 'Submitted', formatDateTime(r.submittedAt)],
+    ['Invitation emailed', r.emailedAt ? formatDateTime(r.emailedAt) : r.source === SOURCES.imported ? 'Not yet' : '—'],
+    ['Data privacy consent', r.consent || (r.source === SOURCES.imported ? '— (imported)' : '—')],
   ];
 
   return (
@@ -147,6 +156,26 @@ function GuestDrawer({
             </div>
           ))}
         </dl>
+
+        {r.receipts.length > 0 && (
+          <section className="drawer-actions">
+            <h3>Contribution receipt</h3>
+            <div className="receipts">
+              {r.receipts.map((x, i) => (
+                <a key={i} href={x.url} target="_blank" rel="noopener noreferrer" title={x.filename}>
+                  {x.thumb || x.type.startsWith('image/') ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={x.thumb || x.url} alt={`Receipt ${i + 1}`} />
+                  ) : (
+                    <span className="receipt-file">
+                      <Receipt width={20} height={20} /> {x.filename}
+                    </span>
+                  )}
+                </a>
+              ))}
+            </div>
+          </section>
+        )}
 
         {r.memory && (
           <figure className="drawer-memory">
@@ -272,6 +301,7 @@ export default function Dashboard() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
   const [limit, setLimit] = useState(50);
+  const [dialog, setDialog] = useState<'import' | 'email' | null>(null);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -292,16 +322,19 @@ export default function Dashboard() {
   useEffect(() => {
     void load();
     const id = window.setInterval(() => {
-      if (document.visibilityState === 'visible' && !openId) void load();
+      if (document.visibilityState === 'visible' && !openId && !dialog) void load();
     }, REFRESH_MS);
     return () => window.clearInterval(id);
-  }, [load, openId]);
+  }, [load, openId, dialog]);
 
   const records = useMemo(() => payload?.records ?? [], [payload]);
   const filtered = useMemo(() => applyFilters(records, filters), [records, filters]);
   const stats = useMemo(() => computeStats(filtered), [filtered]);
   const dupKeys = useMemo(() => findDuplicates(records), [records]);
   const open = openId ? records.find((r) => r.id === openId) : undefined;
+  // Imported guests get their invitation only when an organizer sends it.
+  const notEmailed = useMemo(() => records.filter((r) => r.source === SOURCES.imported && !r.emailedAt && r.email), [records]);
+  const contributions = useMemo(() => filtered.filter((r) => r.receipts.length).length, [filtered]);
 
   const setFilter = <K extends keyof Filters>(key: K, value: Filters[K]) => {
     setLimit(50);
@@ -364,6 +397,9 @@ export default function Dashboard() {
           </div>
         </div>
         <nav className="dash-actions">
+          <button type="button" className="hbtn" onClick={() => setDialog('import')}>
+            <Upload width={18} height={18} /> Import guests
+          </button>
           <a className="hbtn" href="/checkin">
             <ScanQr width={18} height={18} /> Check-in desk
           </a>
@@ -447,6 +483,21 @@ export default function Dashboard() {
           </p>
         )}
 
+        {payload && payload.email && notEmailed.length > 0 && (
+          <div className="dbanner dbanner-warn">
+            <Mail />
+            <div>
+              <b>
+                {notEmailed.length === 1 ? '1 imported guest hasn’t' : `${fmt(notEmailed.length)} imported guests haven’t`} been emailed their invitation yet.
+              </b>
+              <span>They&rsquo;re registered and their QR codes work at the door; send the invitation email when you&rsquo;re ready.</span>
+            </div>
+            <button type="button" className="dbtn dbtn-wine" onClick={() => setDialog('email')}>
+              <Send width={16} height={16} /> Email invitations
+            </button>
+          </div>
+        )}
+
         {/* filters */}
         <section className="filters" aria-label="Filters">
           <span className="search">
@@ -517,6 +568,7 @@ export default function Dashboard() {
               />
               <StatTile label="Dietary needs" value={stats.dietaryNeeds} icon={<Utensils />} sub="attending guests" />
               <StatTile label="Memories" value={stats.memories} icon={<ImageIcon />} sub={`${fmt(stats.photoLinks)} photo ${stats.photoLinks === 1 ? 'link' : 'links'}`} />
+              <StatTile label="Contributions" value={contributions} icon={<Receipt />} sub="receipts attached" />
             </section>
 
             <section className="grid">
@@ -582,7 +634,7 @@ export default function Dashboard() {
             <section className="panel">
               <header>
                 <h2>Memory wall</h2>
-                <p>Question 11 &amp; 12 · stories and photos for the slideshow</p>
+                <p>Questions 12 &amp; 13 · stories and photos for the slideshow</p>
               </header>
               <MemoryWall rows={filtered} />
             </section>
@@ -615,6 +667,7 @@ export default function Dashboard() {
                         <tr key={r.id} onClick={() => setOpenId(r.id)} tabIndex={0} onKeyDown={(e) => e.key === 'Enter' && setOpenId(r.id)}>
                           <td>
                             <b>{r.name || '—'}</b>
+                            {r.source === SOURCES.imported && <span className="tag">Imported</span>}
                             <span className="cell-sub">
                               {r.email}
                               {dupKeys.has(duplicateKey(r)) && <em className="dup"> · repeat</em>}
@@ -626,6 +679,11 @@ export default function Dashboard() {
                           </td>
                           <td>
                             <span className={`badge ${isAttending(r) ? 'badge-yes' : 'badge-no'}`}>{rsvpShort(r)}</span>
+                            {r.receipts.length > 0 && (
+                              <span className="badge badge-receipt">
+                                <Receipt width={12} height={12} /> Receipt
+                              </span>
+                            )}
                           </td>
                           <td className="cell-diet">{isAttending(r) ? dietarySummary(r) || <span className="muted">None</span> : <span className="muted">—</span>}</td>
                           <td className="mono">{r.ref}</td>
@@ -656,6 +714,22 @@ export default function Dashboard() {
         )}
       </main>
 
+      {dialog === 'import' && (
+        <ImportDialog
+          emailReady={Boolean(payload?.email)}
+          onClose={() => setDialog(null)}
+          onImported={() => void load()}
+          onSent={(id, emailedAt) => patch({ id, emailedAt })}
+        />
+      )}
+      {dialog === 'email' && (
+        <EmailDialog
+          targets={notEmailed.map((r) => ({ id: r.id, name: r.name, email: r.email }))}
+          emailReady={Boolean(payload?.email)}
+          onClose={() => setDialog(null)}
+          onSent={(id, emailedAt) => patch({ id, emailedAt })}
+        />
+      )}
       {open && (
         <GuestDrawer
           r={open}

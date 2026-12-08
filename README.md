@@ -17,7 +17,8 @@ same structure as the TM241 Fireside Chat registration site.
      last name, email, affiliation (Current Student / Alumni / Faculty / Personnel, check all that apply)
      and, for students and alumni, the graduation or batch year.
   2. **Your RSVP** — "Will you be attending…?" and, for guests who are coming, dietary restrictions
-     (check all that apply, with Other) and other dietary requirements.
+     (check all that apply, with Other), other dietary requirements and their **contribution**
+     (optional): the BPI QR code to scan or save, and a receipt screenshot or PDF to attach.
   3. **Memories** — an unforgettable TMC memory, a Google Drive link to photos for the slideshow, and
      the data privacy consent.
 
@@ -32,7 +33,8 @@ same structure as the TM241 Fireside Chat registration site.
 - **`/dashboard`** — password-protected: key figures, attendance, affiliation, dietary needs (for the
   caterer), RSVPs per day, students and alumni by year, a **memory wall** with the photo links for the
   slideshow, a searchable guest list with each guest's details (resend or preview their email, check
-  them in), and exports.
+  them in, see their contribution receipt), **Import guests** from an Excel or CSV sheet, **Email
+  invitations** to imported guests, and exports.
 
 Reference numbers look like `TMC-FS-7KQ2MX`.
 
@@ -66,6 +68,29 @@ Exports follow the filters on screen:
 | **Memories & photos (CSV)** | For the slideshow team |
 
 The export menu also previews both emails (invitation and "can't make it").
+
+### Import guests (bulk registration)
+
+**Import guests** (top right) takes an Excel (.xlsx) or CSV file — e.g. a registration sheet kept
+elsewhere — with a **Name** (or First / Middle / Last Name) and an **Email** column; **Contact No.**,
+**Batch**, **Affiliation** and **Attending** are used when present, in any order. A template is offered in
+the dialog.
+
+1. Every row is shown first: *new*, *already registered* (same email) or *listed twice*, and rows that
+   can't be imported (no name, a broken email). Names are split into first name / middle initial / last
+   name, and mobile numbers get their leading 0 back (Excel drops it).
+2. **Import** saves the new guests as attending, each with a reference number and QR code, marked
+   `Source = Imported`. Importing the same sheet again adds no one twice.
+3. **No email goes out on import.** Send the invitations from the last step of the dialog, or later from
+   the *"… imported guests haven't been emailed"* banner → **Email invitations**. Emails go one at a time
+   with a progress bar; anyone already emailed is skipped, so it's safe to run again after a stop.
+
+### Contributions
+
+The form's question 11 shows the BPI QR code (`public/contribution-qr.jpg`, made from the QR image
+provided) with *Save QR* / *Open*, and an optional receipt upload (photos are shrunk in the browser).
+Receipts are attached to the RSVP in Airtable (`Contribution Receipt`) right after it's saved; the
+dashboard shows a *Receipt* badge, the receipt in the guest's details, and a *Contributions* count.
 
 ## Confirmation email (Gmail)
 
@@ -104,7 +129,9 @@ RSVP (or with **Create fields now** on the dashboard). Columns, numbered like th
 `Reference No.` (primary), `Submitted At`, `Full Name`, `Prefix`, `Prefix (Other)`, `First Name`,
 `Middle Initial`, `Last Name`, `Email Address`, `Affiliation`, `Graduation / Batch Year`, `Attending`,
 `Dietary Restrictions`, `Dietary Restrictions (Other)`, `Other Dietary Requirements`, `TMC Memory`,
-`Photos Link`, `Data Privacy Consent`, `Attended` (ticked by the check-in desk), `Checked In At`.
+`Photos Link`, `Data Privacy Consent`, `Attended` (ticked by the check-in desk), `Checked In At`,
+`Contact No.`, `Source` (RSVP form / Imported), `Invitation Emailed At`, `Contribution Receipt`
+(attachment).
 
 Don't rename these columns (the site looks them up by name; if you must, update `lib/fields.ts`). Extra
 columns are ignored and safe to add. You can tick **Attended** by hand; the desk and dashboard follow it.
@@ -132,6 +159,7 @@ Open http://localhost:3000, http://localhost:3000/dashboard and http://localhost
 | Date, time, **venue**, contacts, the "bring along" note, reference prefix | `lib/config.ts` → `EVENT` |
 | Prefixes, affiliations, dietary choices | `lib/config.ts` |
 | Questions and wording | `components/form/RegistrationForm.tsx` |
+| Contribution QR and receipt upload | `components/form/Contribution.tsx`; the QR image `public/contribution-qr.jpg` |
 | The invitation card | `components/form/Invitation.tsx` |
 | Email (layout, wording) | `lib/email/template.ts`; header art `public/email/hero.jpg` (cropped from the pubmat, v02) |
 | Opening curtain | `components/Splash.tsx` + the *splash* section of `app/globals.css` |

@@ -1,20 +1,13 @@
-import { randomInt } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { AirtableError, ConfigError, createRegistration } from '@/lib/airtable';
-import { ATTENDING, displayName, EVENT } from '@/lib/config';
+import { ATTENDING, displayName } from '@/lib/config';
 import { queueTicketEmail, ticketDataFrom } from '@/lib/email/send';
-import { F } from '@/lib/fields';
-import { REF_ALPHABET, REF_CODE_LENGTH } from '@/lib/ticket';
+import { F, SOURCES } from '@/lib/fields';
+import { makeRef } from '@/lib/refs';
 import { normalizeInput, validateAll } from '@/lib/validation';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-function makeRef() {
-  let s = '';
-  for (let i = 0; i < REF_CODE_LENGTH; i++) s += REF_ALPHABET[randomInt(REF_ALPHABET.length)];
-  return `${EVENT.refPrefix}-${s}`;
-}
 
 const fail = (status: number, message: string, extra: object = {}) => NextResponse.json({ ok: false, message, ...extra }, { status });
 
@@ -56,6 +49,7 @@ export async function POST(req: Request) {
     [F.memory]: input.memory,
     [F.photosLink]: input.photosLink,
     [F.consent]: 'Yes',
+    [F.source]: SOURCES.form,
   };
   for (const k of Object.keys(fields)) {
     const v = fields[k];
@@ -65,7 +59,7 @@ export async function POST(req: Request) {
   try {
     const saved = await createRegistration(fields);
     // The invitation also goes out by email, after this response (never holds up or fails the RSVP).
-    const emailed = queueTicketEmail(ticketDataFrom(saved), req);
+    const emailed = queueTicketEmail(ticketDataFrom(saved), req, saved.id);
     // Names come back as saved ("juan dela cruz" → "Juan Dela Cruz"), so the invitation on screen matches the email.
     const guest = { firstName: input.firstName, middleInitial: input.middleInitial, lastName: input.lastName, prefixOther: input.prefixOther, photosLink: input.photosLink };
     return NextResponse.json({ ok: true, ref, name: saved.name, guest, emailed });

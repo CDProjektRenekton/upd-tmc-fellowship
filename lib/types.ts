@@ -47,6 +47,21 @@ export interface Registration {
   /** Ticked by the check-in desk when the invitation is scanned at the door. */
   attended: boolean;
   checkedInAt: string;
+  /** From an imported sheet; the form doesn't ask for it. */
+  contact: string;
+  /** "RSVP form" or "Imported" (blank for RSVPs saved before this was tracked). */
+  source: string;
+  /** When the invitation email last went out; blank if it never did (or before this was tracked). */
+  emailedAt: string;
+  /** Contribution receipts attached from the form. Airtable's links expire after a few hours. */
+  receipts: Receipt[];
+}
+
+export interface Receipt {
+  url: string;
+  filename: string;
+  type: string;
+  thumb?: string;
 }
 
 /** What the check-in desk sees about a guest — no email, memories or other answers. */

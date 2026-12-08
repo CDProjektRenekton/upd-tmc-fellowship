@@ -5,6 +5,7 @@ import { after } from 'next/server';
 import nodemailer from 'nodemailer';
 import type { SendMailOptions, Transporter } from 'nodemailer';
 import { EVENT, isAttending } from '../config';
+import { markEmailed } from '../airtable';
 import { publicSiteUrl } from '../site';
 import { buildInvite, inviteFileName } from '../ics';
 import { affiliationLabel, dietarySummary } from '../stats';
@@ -163,7 +164,7 @@ export async function sendTicketEmail(d: TicketEmailData, opts: { siteUrl: strin
  * guest never waits on the mail server and a mail problem never fails the RSVP. Returns whether an
  * email was queued.
  */
-export function queueTicketEmail(d: TicketEmailData, req: Request) {
+export function queueTicketEmail(d: TicketEmailData, req: Request, recordId?: string) {
   try {
     if (!emailConfigured()) return false;
     const url = siteUrl(req);
@@ -171,6 +172,7 @@ export function queueTicketEmail(d: TicketEmailData, req: Request) {
       try {
         await sendTicketEmail(d, { siteUrl: url });
         console.info(`[email] invitation sent for ${d.ref}`);
+        if (recordId) await markEmailed(recordId).catch((e) => console.error(`[email] could not stamp ${d.ref}:`, e instanceof Error ? e.message : e));
       } catch (e) {
         console.error(`[email] could not send the invitation for ${d.ref}:`, describeEmailError(e));
       }

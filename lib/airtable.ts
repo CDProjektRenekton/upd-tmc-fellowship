@@ -1,6 +1,6 @@
 import 'server-only';
 import { F, FIELD_SPECS } from './fields';
-import type { Registration, SchemaStatus } from './types';
+import type { Receipt, Registration, SchemaStatus } from './types';
 
 const API = 'https://api.airtable.com/v0';
 export const DEFAULT_TABLE_NAME = 'Fellowship RSVPs';
@@ -204,17 +204,77 @@ async function withSchema<T>(write: (table: string) => Promise<T>): Promise<T> {
 
 /** Saves one RSVP and returns its record. */
 export async function createRegistration(fields: Fields): Promise<Registration> {
+  return (await createRegistrations([fields]))[0];
+}
+
+const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/**
+ * Saves many RSVPs (an imported sheet), ten per request as Airtable allows, a little apart to stay
+ * under its limit of five requests a second. Returns the saved records in the same order.
+ */
+export async function createRegistrations(rows: Fields[]): Promise<Registration[]> {
   const { baseId } = config();
-  const page = await withSchema((t) =>
-    request<{ records: AirtableRecord[] }>(`/${baseId}/${encodeURIComponent(t)}`, {
-      method: 'POST',
-      body: { records: [{ fields }], typecast: true },
-    }),
+  const out: Registration[] = [];
+  for (let i = 0; i < rows.length; i += 10) {
+    if (i) await pause(250);
+    const page = await withSchema((t) =>
+      request<{ records: AirtableRecord[] }>(`/${baseId}/${encodeURIComponent(t)}`, {
+        method: 'POST',
+        body: { records: rows.slice(i, i + 10).map((fields) => ({ fields })), typecast: true },
+      }),
+    );
+    out.push(...page.records.map(toRegistration));
+  }
+  return out;
+}
+
+/** Stamps "Invitation Emailed At" after an email goes out. */
+export async function markEmailed(id: string): Promise<void> {
+  if (!RECORD_ID.test(id)) return;
+  const { baseId } = config();
+  await withSchema((t) =>
+    request(`/${baseId}/${encodeURIComponent(t)}/${id}`, { method: 'PATCH', body: { fields: { [F.emailedAt]: new Date().toISOString() } } }),
   );
-  return toRegistration(page.records[0]);
+}
+
+/**
+ * Attaches a file (the contribution receipt) to an RSVP. Airtable takes the file itself, up to 5 MB,
+ * through its upload endpoint, so nothing has to be hosted elsewhere first.
+ */
+export async function attachReceipt(id: string, file: { contentType: string; base64: string; filename: string }): Promise<void> {
+  if (!RECORD_ID.test(id)) throw new AirtableError(404, 'NOT_FOUND', 'Unknown record.');
+  const { token, baseId } = config();
+  const upload = async () => {
+    const res = await fetch(`https://content.airtable.com/v0/${baseId}/${id}/${encodeURIComponent(F.receipt)}/uploadAttachment`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ contentType: file.contentType, file: file.base64, filename: file.filename }),
+      cache: 'no-store',
+    });
+    if (!res.ok) {
+      const json = (await res.json().catch(() => ({}))) as { error?: { type?: string; message?: string } | string };
+      const err = json.error;
+      throw new AirtableError(res.status, typeof err === 'string' ? err : (err?.type ?? 'UNKNOWN'), typeof err === 'object' && err?.message ? err.message : `Upload failed (${res.status})`);
+    }
+  };
+  try {
+    await upload();
+  } catch (e) {
+    // The column may not exist yet: create it, then try once more.
+    if (!(e instanceof AirtableError) || e.status >= 500 || e.status === 401) throw e;
+    await ensureSchema();
+    await upload();
+  }
 }
 
 const str = (v: unknown) => (typeof v === 'string' ? v : typeof v === 'number' ? String(v) : '');
+function receipts(v: unknown): Receipt[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((a): a is { url: string; filename?: string; type?: string; thumbnails?: { large?: { url?: string } } } => Boolean(a && typeof a === 'object' && typeof a.url === 'string'))
+    .map((a) => ({ url: a.url, filename: a.filename ?? 'receipt', type: a.type ?? '', thumb: a.thumbnails?.large?.url }));
+}
 const list = (v: unknown) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : typeof v === 'string' && v ? [v] : []);
 
 function toRegistration(r: AirtableRecord): Registration {
@@ -241,6 +301,10 @@ function toRegistration(r: AirtableRecord): Registration {
     consent: str(f[F.consent]),
     attended: f[F.attended] === true,
     checkedInAt: str(f[F.checkedInAt]),
+    contact: str(f[F.contact]),
+    source: str(f[F.source]),
+    emailedAt: str(f[F.emailedAt]),
+    receipts: receipts(f[F.receipt]),
   };
   // A row typed into Airtable by hand may have only the name parts.
   if (!reg.name) reg.name = [reg.prefix === 'Other' ? reg.prefixOther : reg.prefix, reg.firstName, reg.middleInitial, reg.lastName].filter(Boolean).join(' ');

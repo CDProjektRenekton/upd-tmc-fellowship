@@ -22,7 +22,14 @@ export const F = {
   consent: 'Data Privacy Consent',
   attended: 'Attended',
   checkedInAt: 'Checked In At',
+  contact: 'Contact No.',
+  source: 'Source',
+  emailedAt: 'Invitation Emailed At',
+  receipt: 'Contribution Receipt',
 } as const;
+
+/** Where an RSVP came from: the website's form, or a sheet uploaded on the dashboard. */
+export const SOURCES = { form: 'RSVP form', imported: 'Imported' } as const;
 
 export interface FieldSpec {
   name: string;
@@ -101,4 +108,13 @@ export const FIELD_SPECS: FieldSpec[] = [
     options: { icon: 'check', color: 'greenBright' },
   },
   { name: F.checkedInAt, type: 'dateTime', description: 'When the invitation was scanned at the door (Philippine time).', options: MANILA_TIME },
+  { name: F.contact, type: 'phoneNumber', description: 'Contact number, from an imported registration sheet.' },
+  {
+    name: F.source,
+    type: 'singleSelect',
+    description: 'RSVP form = sent from the website; Imported = uploaded from a sheet on the dashboard.',
+    options: choices([SOURCES.form, SOURCES.imported], ['blueLight2', 'purpleLight2']),
+  },
+  { name: F.emailedAt, type: 'dateTime', description: 'When the invitation (or thank-you) email was last sent (Philippine time).', options: MANILA_TIME },
+  { name: F.receipt, type: 'multipleAttachments', description: 'Optional: the transfer receipt for the guest’s contribution (from the form).' },
 ];

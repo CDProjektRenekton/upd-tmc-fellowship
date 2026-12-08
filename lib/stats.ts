@@ -103,7 +103,7 @@ export function applyFilters(rows: Registration[], f: Filters, now = new Date())
     if (f.attended === 'no' && r.attended) return false;
     if (since && dayKey(r.submittedAt) < since) return false;
     if (q) {
-      const hay = [r.ref, r.name, r.email, r.batch, affiliationLabel(r), r.memory, r.dietaryOther, r.dietaryNotes].join(' ').toLowerCase();
+      const hay = [r.ref, r.name, r.email, r.contact, r.batch, affiliationLabel(r), r.memory, r.dietaryOther, r.dietaryNotes].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;

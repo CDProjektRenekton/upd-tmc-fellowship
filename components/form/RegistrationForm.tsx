@@ -6,6 +6,7 @@ import type { FieldErrors, RegistrationInput } from '@/lib/types';
 import { LIMITS, needsBatch, normalizeLink, STEP_VALIDATORS, stepOf } from '@/lib/validation';
 import Fellowship from '../Fellowship';
 import { Alert, ArrowLeft, ArrowRight, CalendarPlus, Check, Gift, Heart, Printer, Share, Shield } from '../Icons';
+import { Contribution, type ReceiptFile } from './Contribution';
 import { Choices, FieldError, TextArea, TextField } from './Fields';
 import { CopyRef, downloadInvite, Invitation } from './Invitation';
 
@@ -42,6 +43,8 @@ interface Done {
   attending: boolean;
   emailed: boolean;
   data: RegistrationInput;
+  /** The optional contribution receipt: attached to the RSVP, failed to upload, or none given. */
+  receipt: 'saved' | 'failed' | 'none';
 }
 
 /** A shower of gold flecks when an RSVP is saved. */
@@ -78,6 +81,8 @@ export default function RegistrationForm() {
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState('');
   const [done, setDone] = useState<Done | null>(null);
+  // Kept out of the saved draft (it can be a few hundred KB); attach it again after a refresh.
+  const [receipt, setReceipt] = useState<ReceiptFile | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   const restored = useRef(false);
 
@@ -187,7 +192,22 @@ export default function RegistrationForm() {
         throw new Error(json.message || 'We could not save your RSVP. Please try again.');
       }
       const saved = { ...data, ...(json.guest ?? {}) } as RegistrationInput;
-      setDone({ ref: json.ref, name: json.name || displayName(saved), attending: data.attending === 'Yes', emailed: Boolean(json.emailed), data: saved });
+      // The RSVP is saved; the receipt follows separately so a slow or failed upload never loses it.
+      let receiptStatus: Done['receipt'] = 'none';
+      if (receipt && data.attending === 'Yes') {
+        try {
+          const up = await fetch('/api/contribution', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ref: json.ref, data: receipt.data }),
+          });
+          receiptStatus = up.ok ? 'saved' : 'failed';
+        } catch {
+          receiptStatus = 'failed';
+        }
+      }
+      setDone({ ref: json.ref, name: json.name || displayName(saved), attending: data.attending === 'Yes', emailed: Boolean(json.emailed), data: saved, receipt: receiptStatus });
+      setReceipt(null);
       try {
         sessionStorage.removeItem(DRAFT_KEY);
       } catch {
@@ -203,6 +223,7 @@ export default function RegistrationForm() {
 
   function again() {
     setDone(null);
+    setReceipt(null);
     setData(EMPTY);
     setStep(0);
     setErrors({});
@@ -264,6 +285,21 @@ export default function RegistrationForm() {
                 <Gift width={20} height={20} />
                 <span>{EVENT.bring}</span>
               </p>
+              {done.receipt === 'saved' && (
+                <p className="done-receipt is-ok">
+                  <Check width={18} height={18} />
+                  <span>Thank you for your contribution &mdash; your receipt is attached to your RSVP.</span>
+                </p>
+              )}
+              {done.receipt === 'failed' && (
+                <p className="done-receipt is-bad">
+                  <Alert width={18} height={18} />
+                  <span>
+                    Your RSVP is saved, but your receipt didn&rsquo;t upload. Please email it to <a href={`mailto:${EVENT.contactEmail}?subject=${encodeURIComponent(`Contribution receipt ${done.ref}`)}`}>{EVENT.contactEmail}</a> with your
+                    reference number, <b className="mono">{done.ref}</b>.
+                  </span>
+                </p>
+              )}
             </>
           ) : (
             <div className="regrets">
@@ -524,6 +560,7 @@ export default function RegistrationForm() {
                       rows={3}
                       error={err('dietaryNotes')}
                     />
+                    <Contribution number={11} value={receipt} onChange={setReceipt} />
                   </div>
                 )}
                 {data.attending === 'No' && (
@@ -541,7 +578,7 @@ export default function RegistrationForm() {
               <div className="step-body" key="s3">
                 <TextArea
                   id="memory"
-                  number={11}
+                  number={12}
                   label="Share an unforgettable TMC memory! 🌟"
                   required
                   value={data.memory}
@@ -554,7 +591,7 @@ export default function RegistrationForm() {
                 />
                 <TextField
                   id="photosLink"
-                  number={12}
+                  number={13}
                   label="If you have any past event photos you would like to share for a slideshow, please provide a Google Drive link here."
                   type="url"
                   inputMode="url"

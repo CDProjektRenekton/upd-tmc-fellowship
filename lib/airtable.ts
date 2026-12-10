@@ -350,6 +350,17 @@ export async function setAttendance(id: string, attended: boolean): Promise<Regi
   );
 }
 
+/** Changes some of an RSVP's columns (an organizer editing a guest's details) and returns the record. */
+export async function updateRegistration(id: string, fields: Fields): Promise<Registration> {
+  if (!RECORD_ID.test(id)) throw new AirtableError(404, 'NOT_FOUND', 'Unknown record.');
+  const { baseId } = config();
+  return toRegistration(
+    await withSchema((t) =>
+      request<AirtableRecord>(`/${baseId}/${encodeURIComponent(t)}/${id}`, { method: 'PATCH', body: { fields, typecast: true } }),
+    ),
+  );
+}
+
 /** Every RSVP in the table, newest first. Blank rows (e.g. Airtable's starter rows) are skipped. */
 export async function listRegistrations(): Promise<Registration[]> {
   const { baseId, table } = config();

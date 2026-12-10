@@ -1152,6 +1152,195 @@ button.bar:hover,
   color: #a3162a;
 }
 
+/* ---------------------------------------------------------------- editing a guest */
+
+.drawer-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin: 12px 0 0;
+}
+.drawer-editing {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--wine-600);
+}
+.drawer-saved {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid #c6e2cd;
+  border-radius: 12px;
+  background: #eef8f0;
+  line-height: 1.45;
+}
+.drawer.is-editing {
+  padding-bottom: 0;
+}
+.edit-form h3 {
+  margin: 20px 0 10px;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold-700);
+}
+.edit-form h3:first-child {
+  margin-top: 8px;
+}
+.edit-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.edit-grid + .edit-grid,
+.edit-form fieldset + .edit-grid,
+.edit-form .seg + fieldset {
+  margin-top: 12px;
+}
+.efield {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.efield-wide {
+  grid-column: 1 / -1;
+}
+.efield > label,
+.efield > legend {
+  padding: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #8a7066;
+}
+.efield > legend {
+  margin-bottom: 6px;
+}
+.efield input,
+.efield select,
+.efield textarea {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #d9c194;
+  border-radius: 10px;
+  background: #fffdf7;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--ink);
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+.efield textarea {
+  resize: vertical;
+  line-height: 1.45;
+}
+.efield select {
+  padding-right: 32px;
+  appearance: none;
+  background: #fffdf7 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239c6f1c' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 12px center;
+  cursor: pointer;
+}
+.efield input:focus,
+.efield select:focus,
+.efield textarea:focus {
+  outline: none;
+  border-color: var(--gold-500);
+  box-shadow: 0 0 0 4px rgba(212, 166, 42, 0.18);
+}
+.efield small {
+  font-size: 0.74rem;
+  line-height: 1.4;
+  color: #8a7066;
+}
+.efield .efield-error {
+  color: #a3162a;
+}
+.efield.has-error input,
+.efield.has-error select,
+.efield.has-error textarea {
+  border-color: #c0392b;
+  background-color: #fff7f6;
+}
+.echips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.echip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 13px;
+  border: 1px solid #dcc59b;
+  border-radius: 999px;
+  background: #fffdf8;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+.efield .echip input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.echip:has(input:checked) {
+  border-color: transparent;
+  color: var(--gold-100);
+  background: linear-gradient(135deg, var(--wine-500), var(--wine-700));
+}
+.echip:has(input:focus-visible) {
+  outline: 2px solid var(--gold-500);
+  outline-offset: 2px;
+}
+.edit-fine {
+  margin: 20px 0 0;
+  font-size: 0.76rem;
+}
+.edit-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 14px -24px 0;
+  padding: 14px 24px 20px;
+  border-top: 1px solid #e7d5ae;
+  background: rgba(248, 239, 220, 0.94);
+  backdrop-filter: blur(6px);
+}
+.edit-foot .note {
+  margin: 0 0 10px;
+}
+@media (max-width: 420px) {
+  .edit-grid {
+    grid-template-columns: 1fr;
+  }
+  .edit-spacer {
+    display: none;
+  }
+}
+
 /* ---------------------------------------------------------------- import guests / email invitations */
 
 .modal-wrap {

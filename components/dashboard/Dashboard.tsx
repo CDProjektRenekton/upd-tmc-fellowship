@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AFFILIATIONS, DIETARY, EVENT, isAttending } from '@/lib/config';
+import { describeChanges, type EditKey } from '@/lib/edit';
 import { SOURCES } from '@/lib/fields';
 import {
   affiliationLabel,
@@ -41,8 +42,10 @@ import {
   Receipt,
   Send,
   Upload,
+  Pencil,
 } from '../Icons';
 import { BarList, ColumnChart, Donut, pct, StatTile } from './Charts';
+import { EditGuest } from './EditGuest';
 import { EmailDialog, ImportDialog } from './ImportGuests';
 
 interface Payload {
@@ -74,13 +77,40 @@ function GuestDrawer({
   const [mail, setMail] = useState<{ busy: boolean; message: string; ok?: boolean }>({ busy: false, message: '' });
   const [desk, setDesk] = useState<{ busy: boolean; message: string }>({ busy: false, message: '' });
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [saved, setSaved] = useState('');
   const yes = isAttending(r);
 
+  const confirmDiscard = useCallback(() => !dirty || window.confirm('Discard your changes to this guest’s details?'), [dirty]);
+  const stopEditing = useCallback(() => {
+    if (!confirmDiscard()) return;
+    setEditing(false);
+    setDirty(false);
+  }, [confirmDiscard]);
+  const requestClose = useCallback(() => {
+    if (editing && !confirmDiscard()) return;
+    onClose();
+  }, [editing, confirmDiscard, onClose]);
+
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    // Escape leaves the edit form first, then closes the drawer.
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && (editing ? stopEditing() : onClose());
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  }, [editing, stopEditing, onClose]);
+
+  function onSaved(record: Registration, changed: EditKey[]) {
+    let note = changed.length ? `Saved: updated ${describeChanges(changed)}.` : 'Saved.';
+    // The invitation already sent carries the old details (all but the contact number).
+    if (r.emailedAt && changed.includes('email')) note += ` Their invitation went to the old address; Resend email below sends it to ${record.email}.`;
+    else if (r.emailedAt && changed.some((k) => k !== 'contact')) note += ' The invitation they already have shows the old details; Resend email below sends an updated one.';
+    onChanged(record);
+    setEditing(false);
+    setDirty(false);
+    setSaved(note);
+    setMail({ busy: false, message: '' });
+  }
 
   async function resend() {
     setMail({ busy: true, message: '' });
@@ -127,8 +157,8 @@ function GuestDrawer({
   ];
 
   return (
-    <div className="drawer-wrap" role="presentation" onClick={onClose}>
-      <aside className="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" onClick={(e) => e.stopPropagation()}>
+    <div className="drawer-wrap" role="presentation" onClick={requestClose}>
+      <aside className={`drawer${editing ? ' is-editing' : ''}`} role="dialog" aria-modal="true" aria-labelledby="drawer-title" onClick={(e) => e.stopPropagation()}>
         <header className="drawer-head">
           <div>
             <p className="drawer-ref mono">{r.ref}</p>
@@ -143,94 +173,125 @@ function GuestDrawer({
               {duplicate && <span className="badge badge-warn">Same email RSVP’d more than once</span>}
             </p>
           </div>
-          <button type="button" className="icon-btn" onClick={onClose} aria-label="Close">
+          <button type="button" className="icon-btn" onClick={requestClose} aria-label="Close">
             <X />
           </button>
         </header>
 
-        <dl className="drawer-list">
-          {rows.map(([k, v]) => (
-            <div key={k}>
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))}
-        </dl>
-
-        {r.receipts.length > 0 && (
-          <section className="drawer-actions">
-            <h3>Contribution receipt</h3>
-            <div className="receipts">
-              {r.receipts.map((x, i) => (
-                <a key={i} href={x.url} target="_blank" rel="noopener noreferrer" title={x.filename}>
-                  {x.thumb || x.type.startsWith('image/') ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={x.thumb || x.url} alt={`Receipt ${i + 1}`} />
-                  ) : (
-                    <span className="receipt-file">
-                      <Receipt width={20} height={20} /> {x.filename}
-                    </span>
-                  )}
-                </a>
-              ))}
-            </div>
-          </section>
-        )}
-
-        {r.memory && (
-          <figure className="drawer-memory">
-            <blockquote>“{r.memory}”</blockquote>
-            <figcaption>TMC memory</figcaption>
-          </figure>
-        )}
-
-        <section className="drawer-actions">
-          <h3>Email</h3>
-          <p className="muted">
-            {yes ? 'The invitation with the QR code and calendar invite.' : 'The thank-you note for guests who can’t make it.'}
-            {!emailReady && ' Email is not set up on this site yet (SMTP_USER / SMTP_PASS).'}
-          </p>
-          <div className="btn-row">
-            <button type="button" className="dbtn dbtn-wine" disabled={mail.busy || !r.email || !emailReady} onClick={() => void resend()}>
-              {mail.busy ? <span className="spinner" /> : <Mail width={16} height={16} />}
-              {mail.busy ? 'Sending…' : 'Resend email'}
-            </button>
-            <a className="dbtn" href={`/api/email/preview?id=${r.id}`} target="_blank" rel="noopener noreferrer">
-              Preview email <External width={14} height={14} />
-            </a>
-          </div>
-          {mail.message && <p className={`note ${mail.ok ? 'note-ok' : 'note-bad'}`}>{mail.message}</p>}
-
-          <h3>At the door</h3>
-          <div className="btn-row">
-            {r.attended ? (
-              <button type="button" className="dbtn" disabled={desk.busy} onClick={() => void attendance('undo')}>
-                Undo check-in
+        {editing ? (
+          <>
+            <p className="drawer-tools">
+              <span className="drawer-editing">
+                <Pencil width={15} height={15} /> Editing details
+              </span>
+            </p>
+            <EditGuest r={r} onSaved={onSaved} onCancel={stopEditing} onDirty={setDirty} />
+          </>
+        ) : (
+          <>
+            <div className="drawer-tools">
+              <button
+                type="button"
+                className="dbtn"
+                onClick={() => {
+                  setSaved('');
+                  setEditing(true);
+                }}
+              >
+                <Pencil width={16} height={16} /> Edit details
               </button>
-            ) : (
-              <button type="button" className="dbtn dbtn-gold" disabled={desk.busy} onClick={() => void attendance('checkin')}>
-                <Check width={16} height={16} /> Check in now
-              </button>
+            </div>
+            {saved && (
+              <p className="note note-ok drawer-saved" role="status">
+                {saved}
+              </p>
             )}
-            <button
-              type="button"
-              className="dbtn"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(r.ref);
-                  setCopied(true);
-                  window.setTimeout(() => setCopied(false), 2000);
-                } catch {
-                  /* blocked */
-                }
-              }}
-            >
-              {copied ? <Check width={16} height={16} /> : <Copy width={16} height={16} />}
-              {copied ? 'Copied' : 'Copy reference'}
-            </button>
-          </div>
-          {desk.message && <p className="note note-bad">{desk.message}</p>}
-        </section>
+
+            <dl className="drawer-list">
+              {rows.map(([k, v]) => (
+                <div key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </div>
+              ))}
+            </dl>
+
+            {r.receipts.length > 0 && (
+              <section className="drawer-actions">
+                <h3>Contribution receipt</h3>
+                <div className="receipts">
+                  {r.receipts.map((x, i) => (
+                    <a key={i} href={x.url} target="_blank" rel="noopener noreferrer" title={x.filename}>
+                      {x.thumb || x.type.startsWith('image/') ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={x.thumb || x.url} alt={`Receipt ${i + 1}`} />
+                      ) : (
+                        <span className="receipt-file">
+                          <Receipt width={20} height={20} /> {x.filename}
+                        </span>
+                      )}
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {r.memory && (
+              <figure className="drawer-memory">
+                <blockquote>“{r.memory}”</blockquote>
+                <figcaption>TMC memory</figcaption>
+              </figure>
+            )}
+
+            <section className="drawer-actions">
+              <h3>Email</h3>
+              <p className="muted">
+                {yes ? 'The invitation with the QR code and calendar invite.' : 'The thank-you note for guests who can’t make it.'}
+                {!emailReady && ' Email is not set up on this site yet (SMTP_USER / SMTP_PASS).'}
+              </p>
+              <div className="btn-row">
+                <button type="button" className="dbtn dbtn-wine" disabled={mail.busy || !r.email || !emailReady} onClick={() => void resend()}>
+                  {mail.busy ? <span className="spinner" /> : <Mail width={16} height={16} />}
+                  {mail.busy ? 'Sending…' : 'Resend email'}
+                </button>
+                <a className="dbtn" href={`/api/email/preview?id=${r.id}`} target="_blank" rel="noopener noreferrer">
+                  Preview email <External width={14} height={14} />
+                </a>
+              </div>
+              {mail.message && <p className={`note ${mail.ok ? 'note-ok' : 'note-bad'}`}>{mail.message}</p>}
+
+              <h3>At the door</h3>
+              <div className="btn-row">
+                {r.attended ? (
+                  <button type="button" className="dbtn" disabled={desk.busy} onClick={() => void attendance('undo')}>
+                    Undo check-in
+                  </button>
+                ) : (
+                  <button type="button" className="dbtn dbtn-gold" disabled={desk.busy} onClick={() => void attendance('checkin')}>
+                    <Check width={16} height={16} /> Check in now
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="dbtn"
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(r.ref);
+                      setCopied(true);
+                      window.setTimeout(() => setCopied(false), 2000);
+                    } catch {
+                      /* blocked */
+                    }
+                  }}
+                >
+                  {copied ? <Check width={16} height={16} /> : <Copy width={16} height={16} />}
+                  {copied ? 'Copied' : 'Copy reference'}
+                </button>
+              </div>
+              {desk.message && <p className="note note-bad">{desk.message}</p>}
+            </section>
+          </>
+        )}
       </aside>
     </div>
   );

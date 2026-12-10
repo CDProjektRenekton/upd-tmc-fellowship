@@ -2,7 +2,10 @@ import 'server-only';
 import ExcelJS from 'exceljs';
 import { AFFILIATIONS, ATTENDING } from './config';
 import { properName } from './names';
+import { tidyPhone } from './phone';
 import { clean, isEmail } from './validation';
+
+export { tidyPhone };
 
 /**
  * Bulk registration from a sheet (.xlsx or .csv) uploaded on the dashboard. The first row that
@@ -146,17 +149,6 @@ export function splitName(full: string): { firstName: string; middleInitial: str
   let start = words.length - 1;
   while (start > 1 && PARTICLES.has(words[start - 1].toLowerCase())) start--;
   return { firstName: words.slice(0, start).join(' '), middleInitial: '', lastName: words.slice(start).join(' ') };
-}
-
-/** 9171234567 (Excel drops the leading 0) → 0917 123 4567; +63 917… → 0917 …; anything else is kept as typed. */
-export function tidyPhone(raw: string): string {
-  const v = clean(raw, 40);
-  const digits = v.replace(/\D/g, '');
-  let local = '';
-  if (/^9\d{9}$/.test(digits)) local = `0${digits}`;
-  else if (/^09\d{9}$/.test(digits)) local = digits;
-  else if (/^639\d{9}$/.test(digits)) local = `0${digits.slice(2)}`;
-  return local ? `${local.slice(0, 4)} ${local.slice(4, 7)} ${local.slice(7)}` : v;
 }
 
 function affiliationsFrom(raw: string): string[] {

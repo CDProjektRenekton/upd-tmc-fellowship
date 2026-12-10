@@ -69,6 +69,16 @@ Exports follow the filters on screen:
 
 The export menu also previews both emails (invitation and "can't make it").
 
+### Edit a guest's details
+
+Open a guest → **Edit details** to correct their name (prefix, first name, middle initial, last name),
+email, contact number, affiliation, batch, RSVP, dietary needs, memory or photos link. Only the details
+you change are saved, applied to the record as it is in Airtable at that moment, so two organizers
+editing the same guest don't undo each other; *Full Name* is rebuilt from the name parts. The reference
+number (in the QR code), check-in, consent and receipts stay as they are. If the guest was already
+emailed, the drawer reminds you that their invitation shows the old details (or went to the old
+address); **Resend email** sends the updated one.
+
 ### Import guests (bulk registration)
 
 **Import guests** (top right) takes an Excel (.xlsx) or CSV file — e.g. a registration sheet kept
